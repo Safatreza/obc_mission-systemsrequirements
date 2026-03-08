@@ -1,11 +1,11 @@
 # Security and Compression Strategy
 
 > **Document ID:** PS-DOC-007
-> **Status:** Conditional Baseline — depends on SATRAP confirmation
+> **Status:** Conditional Baseline — depends on Satrev confirmation
 > **Heritage Basis:** DS-NISAR-002 (data integrity); informed by CCSDS standards
 > **Relates to:** [DATA_REQ.md](../requirements/DATA_REQ.md), [IF_REQ.md](../requirements/IF_REQ.md)
 
-> **Critical Assumption:** ASM-020 — SATRAP's on-board and ground-link infrastructure does not natively implement CCSDS compression or CCSDS security (SDLS) for payload data. All compression and encryption capability is therefore implemented within the R-OBC payload software, applied before files enter the `downlink/` folder. **This assumption must be confirmed with SATRAP. [SATRAP-QUESTION-012, -013]**
+> **Critical Assumption:** ASM-020 — Satrev's on-board and ground-link infrastructure does not natively implement CCSDS compression or CCSDS security (SDLS) for payload data. All compression and encryption capability is therefore implemented within the Payload OBC payload software, applied before files enter the `downlink/` folder. **This assumption must be confirmed with Satrev. [Satrev-QUESTION-012, -013]**
 
 ---
 
@@ -13,7 +13,7 @@
 
 1. **Optional, not mandatory.** Compression and encryption are optional pipeline stages controlled per-take by the Take Plan. The baseline (uncompressed, unencrypted) must always work.
 2. **Pluggable modules.** Both compression and encryption are implemented as software modules with defined interfaces (see [docs/06_data_pipeline.md](06_data_pipeline.md) §3.1, 3.2). Swapping algorithm is a configuration change, not an architectural change.
-3. **CCSDS-guided, not CCSDS-mandated.** We adopt CCSDS algorithm recommendations as the reference, but actual standards compliance depends on SATRAP's ground-link infrastructure. Our implementation targets compatibility, not certification.
+3. **CCSDS-guided, not CCSDS-mandated.** We adopt CCSDS algorithm recommendations as the reference, but actual standards compliance depends on Satrev's ground-link infrastructure. Our implementation targets compatibility, not certification.
 4. **Data integrity is always maintained.** Regardless of compression or encryption state, every file has a checksum computed on its final (compressed+encrypted) form and recorded in the manifest.
 
 ---
@@ -118,17 +118,17 @@ All telecommand files must be authenticated before acceptance. The baseline sche
 HMAC-SHA256(TC_AUTH_KEY, tc_file_contents) → authentication_tag
 ```
 
-The authentication tag is appended to the TC file as a fixed-length trailer. The R-OBC verifies the tag before processing any command. Failed authentication generates `EV-0x0102 (TC_AUTH_FAIL)` and the TC is rejected.
+The authentication tag is appended to the TC file as a fixed-length trailer. The Payload OBC verifies the tag before processing any command. Failed authentication generates `EV-0x0102 (TC_AUTH_FAIL)` and the TC is rejected.
 
-> **SATRAP Question [SATRAP-QUESTION-014]:** Does SATRAP apply any authentication to TC files deposited in the `uplink/` folder, or is the payload solely responsible for TC authentication?
+> **Satrev Question [Satrev-QUESTION-014]:** Does Satrev apply any authentication to TC files deposited in the `uplink/` folder, or is the payload solely responsible for TC authentication?
 
 ### 3.3 CCSDS SDLS Considerations
 
-CCSDS 355.0-B Space Data Link Security (SDLS) defines link-layer security for TC and TM frames. If SATRAP implements SDLS on the TC/TM channel, it would provide:
+CCSDS 355.0-B Space Data Link Security (SDLS) defines link-layer security for TC and TM frames. If Satrev implements SDLS on the TC/TM channel, it would provide:
 - Authenticated TC delivery.
 - Encrypted TM downlink.
 
-**Current assumption (ASM-020):** SATRAP does not implement SDLS. Our payload applies application-level authentication and encryption above the SATRAP file interface. If SATRAP later confirms SDLS support, our application-level mechanisms are complementary and can be simplified.
+**Current assumption (ASM-020):** Satrev does not implement SDLS. Our payload applies application-level authentication and encryption above the Satrev file interface. If Satrev later confirms SDLS support, our application-level mechanisms are complementary and can be simplified.
 
 ---
 
@@ -145,14 +145,14 @@ Regardless of compression or encryption state, every data file in `downlink/` mu
 
 ---
 
-## 5. Open Items and SATRAP Dependencies
+## 5. Open Items and Satrev Dependencies
 
-| Item | Impact if SATRAP doesn't support | Action |
+| Item | Impact if Satrev doesn't support | Action |
 |---|---|---|
-| SATRAP CCSDS 122.0-B hardware compression | Payload must compress in software (more CPU) | Ask [SATRAP-QUESTION-012] |
-| SATRAP SDLS on downlink | Payload must apply application-level encryption | Ask [SATRAP-QUESTION-013] |
+| Satrev CCSDS 122.0-B hardware compression | Payload must compress in software (more CPU) | Ask [Satrev-QUESTION-012] |
+| Satrev SDLS on downlink | Payload must apply application-level encryption | Ask [Satrev-QUESTION-013] |
 | Ground segment decryption capability | Data products unreadable unless decryption tooling exists | Confirm with ground ops team |
-| Randomness source on R-OBC (for IV) | IV generation falls back to software PRNG | Confirm with OBC hardware team |
+| Randomness source on Payload OBC (for IV) | IV generation falls back to software PRNG | Confirm with OBC hardware team |
 
 ---
 

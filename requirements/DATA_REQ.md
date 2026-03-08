@@ -37,7 +37,7 @@
 |---|---|---|---|---|---|
 | DATA-REQ-030 | If on-board processing (compression or encryption) is applied to IQ data, the processing algorithm name, version, and parameter set shall be recorded in the metadata sidecar. | [I][T] Processing metadata inspection | DS-SWOT-001 | BASELINE | — |
 | DATA-REQ-031 | If lossy compression is applied (bits truncated), the number of truncated bits shall be recorded in the metadata sidecar field `lossy_bits_truncated`. A lossy-processed file shall never have `validity = NOMINAL`; it shall use `validity = DEGRADED` unless a dedicated `LOSSY` validity value is agreed with the science team. | [T] Lossy compression audit test | DS-SWOT-001 | BASELINE | ASM-021 |
-| DATA-REQ-032 | The R-OBC shall retain the software capability to output raw (unprocessed) IQ data at any time by setting `processing_mode = RAW` in the Take Plan, even if compression and encryption are normally enabled. | [D][T] Raw mode demonstration | DS-SWOT-001 | BASELINE | — |
+| DATA-REQ-032 | The Payload OBC shall retain the software capability to output raw (unprocessed) IQ data at any time by setting `processing_mode = RAW` in the Take Plan, even if compression and encryption are normally enabled. | [D][T] Raw mode demonstration | DS-SWOT-001 | BASELINE | — |
 
 ---
 
@@ -58,7 +58,7 @@
 |---|---|---|---|---|---|
 | DATA-REQ-050 | The payload shall generate a downlink manifest file conforming to the schema in [examples/downlink_manifest_example.json](../examples/downlink_manifest_example.json) after each group of files is placed in `downlink/`, and no later than `TBD_manifest_latency_s` seconds after the last file in the group is written. | [T] Manifest generation timing test | DS-NISAR-002 | BASELINE | — |
 | DATA-REQ-051 | The manifest shall include a manifest-level checksum (SHA-256 of manifest contents) to enable the ground to verify manifest integrity. | [T] Manifest checksum verification | DS-NISAR-002 | BASELINE | — |
-| DATA-REQ-052 | The manifest shall list all files in `downlink/` not yet confirmed as received by the ground, not just files added since the last manifest. This enables the ground to detect any files silently dropped by SATRAP in transit. | [T] Cumulative manifest content test | DS-NISAR-002 | BASELINE | — |
+| DATA-REQ-052 | The manifest shall list all files in `downlink/` not yet confirmed as received by the ground, not just files added since the last manifest. This enables the ground to detect any files silently dropped by Satrev in transit. | [T] Cumulative manifest content test | DS-NISAR-002 | BASELINE | — |
 
 ---
 

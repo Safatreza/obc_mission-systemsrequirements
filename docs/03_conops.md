@@ -37,14 +37,14 @@ graph LR
 ```mermaid
 sequenceDiagram
     participant GS as Ground Station
-    participant BUS as SATRAP Bus OBC
-    participant ROBC as R-OBC (Payload)
+    participant BUS as Host OBC
+    participant ROBC as Payload OBC (Payload)
     participant RF as Radar Front-End
 
     Note over GS,RF: --- Uplink Window (start of contact) ---
     GS->>BUS: Deposit Take Plan to uplink/ folder
     GS->>BUS: Deposit configuration updates (if any)
-    BUS-->>ROBC: R-OBC polls uplink/ folder
+    BUS-->>ROBC: Payload OBC polls uplink/ folder
     ROBC->>ROBC: Parse & validate Take Plan
     ROBC->>BUS: Write TC acknowledgement to downlink/
 
@@ -123,8 +123,8 @@ The commissioning phase is the critical first demonstration of payload operation
 |---|---|
 | TX-inhibit confirmed active at boot (hardware interlock functional) | [VER-010] |
 | HK telemetry received on ground | [VER-011] |
-| Uplink folder polling functional (ground deposits a test file; R-OBC acknowledges) | [VER-012] |
-| Downlink folder write functional (R-OBC writes a test file; ground receives) | [VER-013] |
+| Uplink folder polling functional (ground deposits a test file; Payload OBC acknowledges) | [VER-012] |
+| Downlink folder write functional (Payload OBC writes a test file; ground receives) | [VER-013] |
 | FSM transitions: SAFE → STANDBY → READY | [VER-014] |
 
 **Commissioning Data Take:**
@@ -136,14 +136,14 @@ The first data take uses minimum power, minimum duration (`TBD_comm_take_duratio
 
 ### 5.1 Bus Safe Mode Assertion
 
-When SATRAP bus asserts a safe mode signal:
+When Satrev bus asserts a safe mode signal:
 
-1. R-OBC detects the signal within `TBD_safe_detect_ms` ms.
-2. R-OBC immediately reasserts TX-inhibit (if not already active).
-3. R-OBC terminates any in-progress data take: flushes and closes the file, writes a partial-take event (`EV-0x0301`), and records the partial file with a `PARTIAL` validity flag.
-4. R-OBC transitions FSM to SAFE state.
-5. R-OBC reduces HK cadence to minimum rate.
-6. R-OBC awaits explicit ground command to recover.
+1. Payload OBC detects the signal within `TBD_safe_detect_ms` ms.
+2. Payload OBC immediately reasserts TX-inhibit (if not already active).
+3. Payload OBC terminates any in-progress data take: flushes and closes the file, writes a partial-take event (`EV-0x0301`), and records the partial file with a `PARTIAL` validity flag.
+4. Payload OBC transitions FSM to SAFE state.
+5. Payload OBC reduces HK cadence to minimum rate.
+6. Payload OBC awaits explicit ground command to recover.
 
 ### 5.2 On-Board Fault (Internal)
 
@@ -152,9 +152,9 @@ See [FDIR_REQ.md](../requirements/FDIR_REQ.md) and [docs/05_fsm.md](05_fsm.md) f
 ### 5.3 Loss of Contact (Extended)
 
 If no ground contact is received for more than `TBD_contact_loss_timeout_hours` hours:
-- R-OBC continues executing pre-loaded Take Plans.
-- R-OBC continues writing data to storage and downlink folders.
-- R-OBC does NOT autonomously execute software updates or non-scheduled operations.
+- Payload OBC continues executing pre-loaded Take Plans.
+- Payload OBC continues writing data to storage and downlink folders.
+- Payload OBC does NOT autonomously execute software updates or non-scheduled operations.
 - If storage fills beyond `TBD_storage_full_threshold_pct`%, the oldest undownlinked data take is overwritten according to policy (ASM-012). An event is logged.
 
 ---
@@ -166,7 +166,7 @@ If no ground contact is received for more than `TBD_contact_loss_timeout_hours` 
 ```
 Pass start (AOS - Acquisition of Signal):
   1. Uplink new Take Plans + any config updates → deposited by GS into uplink/ folder
-  2. R-OBC acknowledges receipt of new plans via downlink/ folder
+  2. Payload OBC acknowledges receipt of new plans via downlink/ folder
 
 During pass:
   3. Bus downlinks contents of downlink/ folder via TOTEM SDR
@@ -182,7 +182,7 @@ Pass end (LOS - Loss of Signal):
 
 If uplink is unavailable or not needed:
 - Bus downlinks existing downlink/ folder contents.
-- R-OBC continues executing pre-loaded Take Plans.
+- Payload OBC continues executing pre-loaded Take Plans.
 - No new Take Plans uploaded; existing schedule continues.
 
 ### 6.3 Emergency Pass
@@ -190,7 +190,7 @@ If uplink is unavailable or not needed:
 Triggered by anomaly event received in TM:
 1. Ground team assesses event.
 2. Uplink safe/recovery command sequence.
-3. R-OBC acknowledges and reports FSM state.
+3. Payload OBC acknowledges and reports FSM state.
 4. Normal operations resume only after ground authorization.
 
 ---
@@ -199,18 +199,18 @@ Triggered by anomaly event received in TM:
 
 ```mermaid
 flowchart TD
-    GS[Ground Station] -->|deposits files| UF[uplink/ folder<br>managed by SATRAP]
-    UF -->|R-OBC polls| ROBC[R-OBC Software]
-    ROBC -->|writes products + manifests| DF[downlink/ folder<br>managed by SATRAP]
-    ROBC -->|stores deferred products| SF[storage/ folder<br>managed by SATRAP]
-    DF -->|SATRAP transmits via TOTEM| GS
+    GS[Ground Station] -->|deposits files| UF[uplink/ folder<br>managed by Satrev]
+    UF -->|Payload OBC polls| ROBC[Payload OBC Software]
+    ROBC -->|writes products + manifests| DF[downlink/ folder<br>managed by Satrev]
+    ROBC -->|stores deferred products| SF[storage/ folder<br>managed by Satrev]
+    DF -->|Satrev transmits via TOTEM| GS
     SF -->|ground command→move→downlink| DF
 
     subgraph "Payload Domain"
         ROBC
     end
 
-    subgraph "SATRAP Domain"
+    subgraph "Satrev Domain"
         UF
         DF
         SF
@@ -218,9 +218,9 @@ flowchart TD
 ```
 
 **Folder semantics:**
-- `uplink/`: Ground → Payload. Payload reads; SATRAP writes. Payload must never write to this folder. (ASM-013)
-- `downlink/`: Payload → Ground. Payload writes; SATRAP reads and transmits. Payload treats this as a write-once queue. (ASM-014)
-- `storage/`: Payload ↔ Storage. Both payload and ground (via SATRAP commands) may manage this folder. Used for deferred downlink, calibration tables, and Take Plan archives. (ASM-015)
+- `uplink/`: Ground → Payload. Payload reads; Satrev writes. Payload must never write to this folder. (ASM-013)
+- `downlink/`: Payload → Ground. Payload writes; Satrev reads and transmits. Payload treats this as a write-once queue. (ASM-014)
+- `storage/`: Payload ↔ Storage. Both payload and ground (via Satrev commands) may manage this folder. Used for deferred downlink, calibration tables, and Take Plan archives. (ASM-015)
 
 ---
 

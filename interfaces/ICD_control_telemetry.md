@@ -8,16 +8,16 @@
 
 ## 1. Interface Overview
 
-The control and telemetry interface uses the SATRAP three-folder model exclusively. There is no dedicated real-time TC/TM channel separate from the file interface. All control and status exchange occurs through files in `uplink/` and `downlink/`.
+The control and telemetry interface uses the Satrev three-folder model exclusively. There is no dedicated real-time TC/TM channel separate from the file interface. All control and status exchange occurs through files in `uplink/` and `downlink/`.
 
 ```
-Ground  ──[TC file]──►  uplink/  ──[R-OBC polls]──►  R-OBC
-R-OBC  ──[HK/EV/ACK files]──►  downlink/  ──[SATRAP transmits]──►  Ground
+Ground  ──[TC file]──►  uplink/  ──[Payload OBC polls]──►  Payload OBC
+Payload OBC  ──[HK/EV/ACK files]──►  downlink/  ──[Satrev transmits]──►  Ground
 ```
 
 This model introduces TC delivery latency equal to the sum of:
-1. Ground-to-bus uplink RF propagation + SATRAP delivery to `uplink/`.
-2. R-OBC polling interval (`TBD_poll_s` s).
+1. Ground-to-bus uplink RF propagation + Satrev delivery to `uplink/`.
+2. Payload OBC polling interval (`TBD_poll_s` s).
 3. TC parsing and execution time.
 
 Total end-to-end TC latency (worst case) = `TBD_tc_e2e_latency_s` seconds. (ASM-024)
@@ -31,11 +31,11 @@ Total end-to-end TC latency (worst case) = `TBD_tc_e2e_latency_s` seconds. (ASM-
 ```mermaid
 sequenceDiagram
     participant GS as Ground Station
-    participant FS as SATRAP uplink/ folder
-    participant ROBC as R-OBC
+    participant FS as Satrev uplink/ folder
+    participant ROBC as Payload OBC
 
     GS->>FS: Deposit TC file (atomic)
-    note over FS: File visible to R-OBC
+    note over FS: File visible to Payload OBC
     ROBC->>FS: Poll (every TBD_poll_s s)
     FS-->>ROBC: List new files
     ROBC->>ROBC: Read TC file
@@ -43,7 +43,7 @@ sequenceDiagram
     ROBC->>ROBC: Verify authentication (HMAC-SHA256)
     ROBC->>ROBC: Dispatch command(s)
     ROBC->>FS: Write ACK file to downlink/
-    note over FS: File marked as processed in R-OBC log
+    note over FS: File marked as processed in Payload OBC log
 ```
 
 ### 2.2 TC File Schema
@@ -91,7 +91,7 @@ PS_TC_PS-01_20260308T130000Z_0501.json
 
 ### 2.4 TC Validation Rules
 
-The R-OBC shall reject a TC file if any of the following apply:
+The Payload OBC shall reject a TC file if any of the following apply:
 
 | Rule | Rejection Code | Event |
 |---|---|---|
@@ -140,7 +140,7 @@ Written to `downlink/` within `TBD_ack_latency_s` s of TC receipt:
 
 HK packets are written periodically to `downlink/`. Each HK packet is a self-contained JSON file. Naming: `PS_HK_{UTC}_{SEQ}.json`.
 
-For high-frequency HK during ACTIVE state, individual files per packet may accumulate. At end of pass (or every `TBD_hk_batch_s` seconds), HK files shall be batched into a single `PS_HK_BATCH_{UTC_START}_{UTC_END}.json` to reduce file count. Individual files shall then be deleted from `downlink/` after batching (or after SATRAP acknowledges pickup).
+For high-frequency HK during ACTIVE state, individual files per packet may accumulate. At end of pass (or every `TBD_hk_batch_s` seconds), HK files shall be batched into a single `PS_HK_BATCH_{UTC_START}_{UTC_END}.json` to reduce file count. Individual files shall then be deleted from `downlink/` after batching (or after Satrev acknowledges pickup).
 
 Full HK field schema: [docs/08_telemetry_events.md](../docs/08_telemetry_events.md) §2.2.
 
@@ -160,7 +160,7 @@ Full event code table: [docs/08_telemetry_events.md](../docs/08_telemetry_events
 
 ## 5. Sequence Counter Anti-Replay
 
-The R-OBC maintains a persistent TC sequence counter in NVM. Each accepted TC must have a sequence counter strictly greater than the last accepted counter. This prevents replay attacks where a valid but old TC is re-deposited in `uplink/`.
+The Payload OBC maintains a persistent TC sequence counter in NVM. Each accepted TC must have a sequence counter strictly greater than the last accepted counter. This prevents replay attacks where a valid but old TC is re-deposited in `uplink/`.
 
 After a reboot, the counter is restored from NVM. A first-time boot initializes the counter from `CMD_SEC_INIT_COUNTER` (ground command required before any operational TC will be accepted post-delivery).
 
@@ -176,9 +176,9 @@ If TC₂ is not received within the window, the ARM expires silently. A new ARM 
 
 ```
 GS: TC₁ → CMD_SEC_ARM { target: "CMD_SW_ACTIVATE" }
-R-OBC: ACK (armed, window open)
+Payload OBC: ACK (armed, window open)
 GS: TC₂ → CMD_SW_ACTIVATE { ... }   ← must arrive within TBD_dual_auth_window_s s
-R-OBC: ACK (executed)
+Payload OBC: ACK (executed)
 ```
 
 ---
@@ -187,9 +187,9 @@ R-OBC: ACK (executed)
 
 | Item | Ref | Status |
 |---|---|---|
-| CCSDS Space Packet encapsulation of TC/TM (if SATRAP requires) | SATRAP-Q-013 | TBD |
+| CCSDS Space Packet encapsulation of TC/TM (if Satrev requires) | Satrev-Q-013 | TBD |
 | Binary-packed HK format for bandwidth reduction | ASM-023 | Design decision pending |
-| TC delivery latency budget confirmation | SATRAP-Q-020 | TBD |
+| TC delivery latency budget confirmation | Satrev-Q-020 | TBD |
 
 ---
 

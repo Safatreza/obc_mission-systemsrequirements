@@ -9,10 +9,10 @@
 
 ## Why This Document Exists
 
-Progress on the software architecture has been blocked by missing SATRAP information and the absence of a bus simulator. However, **meaningful engineering work can and must proceed in parallel**. This document defines five concrete, deliverable outputs that:
-1. Are not blocked by SATRAP.
+Progress on the software architecture has been blocked by missing Satrev information and the absence of a bus simulator. However, **meaningful engineering work can and must proceed in parallel**. This document defines five concrete, deliverable outputs that:
+1. Are not blocked by Satrev.
 2. Produce reviewable artifacts (committed to this repository).
-3. Move us closer to a state where, once SATRAP provides information, integration can proceed quickly.
+3. Move us closer to a state where, once Satrev provides information, integration can proceed quickly.
 
 Each deliverable has a defined output, owner, and acceptance criteria.
 
@@ -22,7 +22,7 @@ Each deliverable has a defined output, owner, and acceptance criteria.
 
 **Output:** A runnable FSM implementation in a platform-agnostic language (C or Python), with all states and transitions from [docs/05_fsm.md](05_fsm.md) implemented. Compiled and testable on a development workstation.
 
-**Not Required:** RTOS integration, hardware, or SATRAP connection.
+**Not Required:** RTOS integration, hardware, or Satrev connection.
 
 **Acceptance Criteria:**
 - All 7 states implemented.
@@ -59,13 +59,13 @@ Each deliverable has a defined output, owner, and acceptance criteria.
 
 ## Deliverable 3 — Folder Protocol Simulator and Integration Test Harness
 
-**Output:** A desktop test harness that simulates the SATRAP folder model:
+**Output:** A desktop test harness that simulates the Satrev folder model:
 - Creates and manages `uplink/`, `downlink/`, `storage/` directories on the development machine.
 - Deposits TC files into `uplink/` on a schedule (mimicking ground uplink).
 - Polls `downlink/` and logs received files and their checksums.
 - Injects synthetic events: storage full, power warning, time sync loss.
 
-This harness enables the FSM (Deliverable 1) and TC/TM layer (Deliverable 2) to be tested end-to-end **without any SATRAP hardware**.
+This harness enables the FSM (Deliverable 1) and TC/TM layer (Deliverable 2) to be tested end-to-end **without any Satrev hardware**.
 
 **Acceptance Criteria:**
 - Full nominal pass test: TC with Take Plan deposited → FSM advances to ACTIVE → synthetic IQ data generated → product + manifest appear in downlink/ → checksums verified.
@@ -78,15 +78,15 @@ This harness enables the FSM (Deliverable 1) and TC/TM layer (Deliverable 2) to 
 
 ---
 
-## Deliverable 4 — SATRAP Question List Submission
+## Deliverable 4 — Satrev Question List Submission
 
-**Output:** The 25 prioritized questions from [interfaces/ICD_overview.md](../interfaces/ICD_overview.md) §6 formatted into a formal document (PDF + email) sent to SATRAP, with a 10-business-day response deadline.
+**Output:** The 25 prioritized questions from [interfaces/ICD_overview.md](../interfaces/ICD_overview.md) §6 formatted into a formal document (PDF + email) sent to Satrev, with a 10-business-day response deadline.
 
 **Acceptance Criteria:**
 - Document reviewed and approved internally.
-- Sent to SATRAP contact with read receipt.
+- Sent to Satrev contact with read receipt.
 - Response deadline tracked in project issue tracker.
-- SATRAP responses documented in this repository as they arrive (updates to `decision_log/` and `interfaces/`).
+- Satrev responses documented in this repository as they arrive (updates to `decision_log/` and `interfaces/`).
 
 **Estimated Effort:** 1 day (document already in this repo; needs formatting and sign-off).
 **Blocked by:** Internal review and sign-off only.
@@ -117,7 +117,7 @@ This harness enables the FSM (Deliverable 1) and TC/TM layer (Deliverable 2) to 
 ## Summary Timeline
 
 ```
-Week 1:  D4 (SATRAP questions — send NOW)
+Week 1:  D4 (Satrev questions — send NOW)
          D1 (FSM prototype — start NOW)
          D2 (TC/TM layer — start NOW, parallel with D1)
 
@@ -130,8 +130,8 @@ Week 3:  D3 (folder simulator — integrate D1 + D2)
          Integration tests from D3 running
 
 End of Week 3: Team has a runnable, testable payload software core;
-               SATRAP question response deadline approaching.
-               No blockers except SATRAP answers.
+               Satrev question response deadline approaching.
+               No blockers except Satrev answers.
 ```
 
 ---
@@ -145,7 +145,7 @@ Update this table as deliverables are completed:
 | D1 — FSM Prototype | Not started | — | — |
 | D2 — TC/TM Layer | Not started | — | — |
 | D3 — Folder Simulator | Not started | — | — |
-| D4 — SATRAP Questions | Not started | — | Needs sign-off |
+| D4 — Satrev Questions | Not started | — | Needs sign-off |
 | D5 — Schema Validator | Not started | — | — |
 
 ---

@@ -9,10 +9,10 @@
 
 ## What Is This Repository?
 
-This repository is the single source of truth for the **software architecture, system requirements, interface definitions, and operational concept** of the Project-S hosted payload radar system. It contains no production flight code; its purpose is to produce reviewable, traceable engineering artifacts that can be shared with the internal team, investors, and the bus provider (SATRAP).
+This repository is the single source of truth for the **software architecture, system requirements, interface definitions, and operational concept** of the Project-S hosted payload radar system. It contains no production flight code; its purpose is to produce reviewable, traceable engineering artifacts that can be shared with the internal team, investors, and the bus provider (Satrev).
 
 > **Principle:** *"Better to do nothing than implement wrong without requirements."*
-> Every requirement in this repository must be traceable to a mission need, a heritage driver, or a SATRAP interface constraint. Nothing is implemented speculatively.
+> Every requirement in this repository must be traceable to a mission need, a heritage driver, or a Satrev interface constraint. Nothing is implemented speculatively.
 
 ---
 
@@ -38,7 +38,7 @@ project-s-obc-docs/
 ├── requirements/
 │   ├── SYS_REQ.md                     ← System-level requirements (platform-agnostic)
 │   ├── OBC_REQ.md                     ← Payload/Radar OBC requirements
-│   ├── IF_REQ.md                      ← Interface requirements (SATRAP + internal)
+│   ├── IF_REQ.md                      ← Interface requirements (Satrev + internal)
 │   ├── DATA_REQ.md                    ← Data product and pipeline requirements
 │   └── FDIR_REQ.md                    ← FDIR, safing, and fault management
 │
@@ -100,13 +100,13 @@ project-s-obc-docs/
 
 | # | Blocker | Owner | Impact |
 |---|---|---|---|
-| 1 | SATRAP has not provided OBC simulator after >10 days of requests | SATRAP | Cannot do software integration testing |
-| 2 | Bulk IQ data transfer mechanism not confirmed (file vs. framed stream) | SATRAP | Architecture branching point; both options documented |
-| 3 | Maximum file size and throughput limits for downlink/ folder not specified | SATRAP | Data chunking strategy TBD |
-| 4 | CCSDS compression/encryption support by bus not confirmed | SATRAP | Security architecture conditional |
-| 5 | We may be the only hosted payload (simulator design responsibility unclear) | SATRAP | Integration test environment undefined |
+| 1 | Satrev has not provided OBC simulator after >10 days of requests | Satrev | Cannot do software integration testing |
+| 2 | Bulk IQ data transfer mechanism not confirmed (file vs. framed stream) | Satrev | Architecture branching point; both options documented |
+| 3 | Maximum file size and throughput limits for downlink/ folder not specified | Satrev | Data chunking strategy TBD |
+| 4 | CCSDS compression/encryption support by bus not confirmed | Satrev | Security architecture conditional |
+| 5 | We may be the only hosted payload (simulator design responsibility unclear) | Satrev | Integration test environment undefined |
 
-**Immediate Action:** Deliver 20–30 prioritized questions to SATRAP. See [interfaces/ICD_overview.md](interfaces/ICD_overview.md) §6 for the full list.
+**Immediate Action:** Deliver 20–30 prioritized questions to Satrev. See [interfaces/ICD_overview.md](interfaces/ICD_overview.md) §6 for the full list.
 
 ---
 

@@ -12,7 +12,7 @@
 > **"Test what you can, simulate what you can't, and document every assumption."**
 
 The test strategy for Project-S is designed to maximize verification coverage despite:
-- No access to SATRAP OBC simulator.
+- No access to Satrev OBC simulator.
 - No final OBC hardware selected.
 - Small team and limited test infrastructure.
 
@@ -25,17 +25,17 @@ The strategy is layered: each layer builds on the one below, and each layer can 
 ```mermaid
 graph BT
     L1[Level 1: Unit Tests\nAlgorithm correctness\nno hardware required] --> L2
-    L2[Level 2: Integration Tests\nFolder simulator\nno SATRAP hardware] --> L3
-    L3[Level 3: HIL Tests\nTarget OBC hardware\nSATRAP sim or stub] --> L4
-    L4[Level 4: Acceptance Tests\nFull system\nwith SATRAP hardware or simulator]
+    L2[Level 2: Integration Tests\nFolder simulator\nno Satrev hardware] --> L3
+    L3[Level 3: HIL Tests\nTarget OBC hardware\nSatrev sim or stub] --> L4
+    L4[Level 4: Acceptance Tests\nFull system\nwith Satrev hardware or simulator]
 ```
 
-| Level | Name | Environment | SATRAP Required | Status |
+| Level | Name | Environment | Satrev Required | Status |
 |---|---|---|---|---|
 | L1 | Unit Tests | Development workstation | No | Executable now |
 | L2 | Integration Tests | Folder simulator (Deliverable 3) | No | Executable after D3 |
-| L3 | HIL Tests | Target OBC + internal stubs | SATRAP sim preferred | Pending OBC selection |
-| L4 | Acceptance Tests | Full payload hardware | Yes — SATRAP required | Pending SATRAP |
+| L3 | HIL Tests | Target OBC + internal stubs | Satrev sim preferred | Pending OBC selection |
+| L4 | Acceptance Tests | Full payload hardware | Yes — Satrev required | Pending Satrev |
 
 ---
 
@@ -110,7 +110,7 @@ Unit tests verify individual software modules in isolation. All external depende
 
 ## 4. Integration Test Scope (Level 2)
 
-Integration tests run against the folder simulator (Deliverable 3). The entire payload software stack runs on a development PC with the folder simulator mimicking SATRAP.
+Integration tests run against the folder simulator (Deliverable 3). The entire payload software stack runs on a development PC with the folder simulator mimicking Satrev.
 
 ### 4.1 Nominal Pass Test
 
@@ -159,12 +159,12 @@ When the target OBC hardware is available, Level 3 tests verify:
 
 ---
 
-## 6. Acceptance Test Scope (Level 4 — Requires SATRAP)
+## 6. Acceptance Test Scope (Level 4 — Requires Satrev)
 
-Acceptance tests are conducted with SATRAP hardware or their confirmed simulator:
+Acceptance tests are conducted with Satrev hardware or their confirmed simulator:
 
-**VER-300:** End-to-end TC uplink to payload response via real SATRAP uplink/ folder.
-**VER-301:** End-to-end data product downlink via real SATRAP downlink/ → TOTEM → ground.
+**VER-300:** End-to-end TC uplink to payload response via real Satrev uplink/ folder.
+**VER-301:** End-to-end data product downlink via real Satrev downlink/ → TOTEM → ground.
 **VER-302:** Bus safe mode signal → payload SAFE transition, timing measured.
 **VER-303:** Completeness: 10-take plan executed; all 10 products received and checksums verified on ground.
 **VER-304:** Software update: new image loaded, verified, and activated via folder interface.
@@ -191,10 +191,10 @@ Every requirement in `requirements/` carries a `[T]`, `[A]`, `[I]`, or `[D]` tag
 
 | Gap | Cause | Mitigation |
 |---|---|---|
-| Bus interface integration cannot be tested | No SATRAP simulator | Folder simulator covers logic; HAL adapters tested on available hardware |
+| Bus interface integration cannot be tested | No Satrev simulator | Folder simulator covers logic; HAL adapters tested on available hardware |
 | Radiation-induced SEU behavior | No radiation test facility yet | Software-only: NVM write-verify, checksum on FSM state |
 | Long-duration (multi-day) endurance | Test environment limitation | Accelerated time test (simulate multiple orbits in compressed time) |
-| SATRAP-specific file access errors | Unknown SATRAP file API | Design fault injection against generic POSIX errors; adapt when API is known |
+| Satrev-specific file access errors | Unknown Satrev file API | Design fault injection against generic POSIX errors; adapt when API is known |
 
 ---
 

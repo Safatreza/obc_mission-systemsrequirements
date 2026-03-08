@@ -26,7 +26,7 @@
 
 **Preconditions:**
 - TC_AUTH_KEY-001 loaded in key store with known test value.
-- R-OBC sequence counter initialized to 0.
+- Payload OBC sequence counter initialized to 0.
 
 **Inputs:**
 ```json

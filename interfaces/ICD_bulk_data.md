@@ -14,7 +14,7 @@ Bulk IQ data transfer is the dominant data volume on the mission. Two modes are 
 | Mode | Name | Mechanism | Status |
 |---|---|---|---|
 | A | File-Based Transfer | IQ data written as files to `downlink/` folder | **BASELINE — Use this** |
-| B | Framed Streaming | IQ data streamed frame-by-frame over a dedicated bus interface | **OPTIONAL — Requires SATRAP confirmation** |
+| B | Framed Streaming | IQ data streamed frame-by-frame over a dedicated bus interface | **OPTIONAL — Requires Satrev confirmation** |
 
 **Architectural note:** Both modes share the same application-layer data pipeline (acquire → compress → encrypt). The difference is only in the final delivery step: Mode A writes to the folder; Mode B frames and streams. This is abstracted in HAL_BUS so the same code path serves both. (ASM-001, DL-002)
 
@@ -33,7 +33,7 @@ flowchart LR
     CHUNK --> SIDECARS[Sidecar Writer\nmetadata JSON per chunk]
     SIDECARS --> ATOMIC[Atomic Rename\ntmp/ → downlink/]
     ATOMIC --> MANIFEST[Manifest Writer\nupdate PS_MAN_*.json]
-    MANIFEST --> SATRAP[SATRAP picks up\ndownlink/ → TOTEM → GS]
+    MANIFEST --> Satrev[Satrev picks up\ndownlink/ → TOTEM → GS]
 ```
 
 ### 2.2 File Types Written to downlink/
@@ -69,7 +69,7 @@ The write rate from storage to `downlink/` must be at least:
 Required write rate = (data_per_orbit_MB) / (available_write_window_s) MB/s
 ```
 
-This is `TBD_downlink_throughput_mbps` Mbps. SATRAP must confirm that the file server supports this sustained write rate. [SATRAP-Q-004]
+This is `TBD_downlink_throughput_mbps` Mbps. Satrev must confirm that the file server supports this sustained write rate. [Satrev-Q-004]
 
 ### 2.5 Data Product Lifecycle in Mode A
 
@@ -80,7 +80,7 @@ This is `TBD_downlink_throughput_mbps` Mbps. SATRAP must confirm that the file s
 4. Chunking → storage/takes/chunks/ (multiple chunk files)
 5. Manifest written
 6. Atomic rename → downlink/ (all chunks + manifest)
-7. SATRAP transmits downlink/ → ground
+7. Satrev transmits downlink/ → ground
 8. Ground confirms → CMD_DATA_CONFIRM_RECEIPT
 9. Take marked eligible for overwrite in storage
 ```
@@ -89,7 +89,7 @@ This is `TBD_downlink_throughput_mbps` Mbps. SATRAP must confirm that the file s
 
 ## 3. Mode B — Framed Streaming (OPTIONAL)
 
-> **Prerequisite:** SATRAP must confirm support. See [SATRAP-Q-005, SATRAP-Q-006].
+> **Prerequisite:** Satrev must confirm support. See [Satrev-Q-005, Satrev-Q-006].
 > **Do not implement until confirmation received.**
 
 ### 3.1 Use Case for Mode B
@@ -97,9 +97,9 @@ This is `TBD_downlink_throughput_mbps` Mbps. SATRAP must confirm that the file s
 Mode B is preferable when:
 - Downlink bandwidth is limited and per-file overhead (manifest, sidecar, folder writes) is significant.
 - Near-real-time data delivery is required (latency < one orbit).
-- The SATRAP bus supports a framed streaming channel with guaranteed throughput.
+- The Satrev bus supports a framed streaming channel with guaranteed throughput.
 
-### 3.2 Frame Format (Proposed — Pending SATRAP Confirmation)
+### 3.2 Frame Format (Proposed — Pending Satrev Confirmation)
 
 Each Mode B frame is a fixed-header + variable-payload structure:
 
@@ -125,8 +125,8 @@ flowchart LR
     ADC[ADC] --> INGEST[IQ Ingest\nDMA]
     INGEST --> FRAME[Frame Builder\nheader + payload + CRC]
     FRAME --> HAL_BUS[HAL_BUS\nstreaming interface]
-    HAL_BUS --> SATRAP_STREAM[SATRAP Streaming\ninterface TBD]
-    SATRAP_STREAM --> TOTEM[TOTEM SDR\ndownlink RF]
+    HAL_BUS --> Satrev_STREAM[Satrev Streaming\ninterface TBD]
+    Satrev_STREAM --> TOTEM[TOTEM SDR\ndownlink RF]
     TOTEM --> GS[Ground]
 ```
 
@@ -138,15 +138,15 @@ flowchart LR
 | Overhead | File system overhead; manifest; chunk seams | Frame header per frame |
 | Reliability | SHA-256 + retransmit capability | Frame CRC; no auto-retransmit |
 | Complexity | Higher (file management) | Lower streaming path |
-| SATRAP dependency | Low (folder model confirmed) | High (streaming interface TBD) |
+| Satrev dependency | Low (folder model confirmed) | High (streaming interface TBD) |
 | Status | **BASELINE** | **OPTIONAL** |
 
 ### 3.5 Fallback from Mode B to Mode A
 
 If the streaming interface fails during a take:
-1. R-OBC detects stream failure (timeout, error return from HAL_BUS).
-2. R-OBC generates `EV-0x0A02` with detail `STREAM_FAIL`.
-3. R-OBC continues writing IQ data to on-board storage (same as Mode A).
+1. Payload OBC detects stream failure (timeout, error return from HAL_BUS).
+2. Payload OBC generates `EV-0x0A02` with detail `STREAM_FAIL`.
+3. Payload OBC continues writing IQ data to on-board storage (same as Mode A).
 4. Post-take: data product placed in `downlink/` via Mode A protocol.
 5. An event in the manifest flags the take as `STREAMING_FALLBACK`.
 
@@ -173,11 +173,11 @@ If the streaming interface fails during a take:
 
 | Item | Question | Priority |
 |---|---|---|
-| SATRAP-Q-003 | Maximum file size in downlink/ | HIGH |
-| SATRAP-Q-004 | File server write throughput | HIGH |
-| SATRAP-Q-005 | Streaming interface availability | MEDIUM |
-| SATRAP-Q-006 | Streaming interface spec | MEDIUM (after Q-005) |
-| SATRAP-Q-011 | Total downlink capacity per day | HIGH |
+| Satrev-Q-003 | Maximum file size in downlink/ | HIGH |
+| Satrev-Q-004 | File server write throughput | HIGH |
+| Satrev-Q-005 | Streaming interface availability | MEDIUM |
+| Satrev-Q-006 | Streaming interface spec | MEDIUM (after Q-005) |
+| Satrev-Q-011 | Total downlink capacity per day | HIGH |
 
 ---
 

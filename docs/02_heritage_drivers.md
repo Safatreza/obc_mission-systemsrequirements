@@ -13,7 +13,7 @@ This document extracts design drivers from five NASA radar heritage missions and
 This analysis serves three purposes:
 1. Justify architectural choices with flight-proven precedent.
 2. Identify risks that heritage missions encountered and that Project-S must mitigate.
-3. Provide investor and SATRAP audiences with confidence that the design is informed by operational reality.
+3. Provide investor and Satrev audiences with confidence that the design is informed by operational reality.
 
 ---
 
@@ -42,19 +42,19 @@ This analysis serves three purposes:
 **Challenge A — Extreme data volume and store-and-forward:**
 NISAR generates raw SAR data at rates exceeding 380 Mbps during acquisition passes. The on-board solid-state recorder (SSR) buffers this data between acquisition and downlink. Multiple downlink stations are needed to keep pace with acquisition. Data completeness targets exceed 99%.
 
-→ **Design Driver DS-NISAR-001:** The R-OBC must implement a store-and-forward data management architecture. Data is acquired into on-board storage and downlinked asynchronously. The pipeline must be designed so that no data is lost due to buffer overflow during a contact gap.
+→ **Design Driver DS-NISAR-001:** The Payload OBC must implement a store-and-forward data management architecture. Data is acquired into on-board storage and downlinked asynchronously. The pipeline must be designed so that no data is lost due to buffer overflow during a contact gap.
 
 → **Design Driver DS-NISAR-002:** A downlink manifest and checksum scheme must enable the ground to detect missing or corrupted files and request retransmission. ([DATA-REQ-010 through DATA-REQ-014](../requirements/DATA_REQ.md))
 
 **Challenge B — Precision timing and synchronization:**
 SAR imaging requires absolute timing knowledge of each pulse to centimeter-level ranging accuracy. NISAR uses a GPS-disciplined oscillator and encodes pulse-accurate timestamps into every data product.
 
-→ **Design Driver DS-NISAR-003:** The R-OBC must record a hardware timestamp (synchronized to GPS or bus time reference) for every data-take start and stop, and this timestamp must be embedded in the data product header. ([DATA-REQ-020](../requirements/DATA_REQ.md))
+→ **Design Driver DS-NISAR-003:** The Payload OBC must record a hardware timestamp (synchronized to GPS or bus time reference) for every data-take start and stop, and this timestamp must be embedded in the data product header. ([DATA-REQ-020](../requirements/DATA_REQ.md))
 
 **Challenge C — High-rate ingest without loss:**
 At 380 Mbps, any software-induced latency in the ingest path risks sample loss. NISAR uses dedicated DMA hardware and a circular buffer architecture.
 
-→ **Design Driver DS-NISAR-004:** The R-OBC ingest architecture must not introduce sample loss. The software design must support DMA or equivalent zero-copy transfer; this is a platform requirement, not a software algorithm choice. ([OBC-REQ-010](../requirements/OBC_REQ.md))
+→ **Design Driver DS-NISAR-004:** The Payload OBC ingest architecture must not introduce sample loss. The software design must support DMA or equivalent zero-copy transfer; this is a platform requirement, not a software algorithm choice. ([OBC-REQ-010](../requirements/OBC_REQ.md))
 
 **Mapped Requirements:** SYS-REQ-010, SYS-REQ-011, DATA-REQ-010–014, DATA-REQ-020, OBC-REQ-010, OBC-REQ-011
 
@@ -119,7 +119,7 @@ SMAP's radar failed due to a hardware fault in the high-power amplifier. Post-fa
 **Challenge A — Power-constrained radar; duty cycle as a critical parameter:**
 CPR could not transmit continuously without violating spacecraft power budgets. The instrument used a carefully managed duty cycle (approximately 17% transmit time). Mode transitions in and out of standby were power-event driven, not just schedule-driven.
 
-→ **Design Driver DS-CLOUDSAT-001:** The payload FSM must include a STANDBY state in which the radar front-end draws minimal power while the R-OBC remains active. Transitions from STANDBY to ACTIVE (transmit) must be contingent on power availability as reported by the bus. ([docs/05_fsm.md](05_fsm.md), SYS-REQ-030)
+→ **Design Driver DS-CLOUDSAT-001:** The payload FSM must include a STANDBY state in which the radar front-end draws minimal power while the Payload OBC remains active. Transitions from STANDBY to ACTIVE (transmit) must be contingent on power availability as reported by the bus. ([docs/05_fsm.md](05_fsm.md), SYS-REQ-030)
 
 **Challenge B — Safing on fault:**
 CloudSat suffered several battery anomalies that triggered spacecraft safe mode. The CPR automatically entered its own safe configuration (transmitter off, heater management active, reduced telemetry rate) in response to bus safe mode assertions.
@@ -129,7 +129,7 @@ CloudSat suffered several battery anomalies that triggered spacecraft safe mode.
 **Challenge C — Long-life software; watchdog and autonomous recovery:**
 CloudSat's CPR ran for 16 years on space-qualified software with minimal patches. The software used watchdog timers and autonomous reboot sequences to recover from software hangs.
 
-→ **Design Driver DS-CLOUDSAT-003:** The R-OBC software must use a hardware watchdog timer (WDT). On WDT expiry, the system must reboot, re-enter a known safe state (SAFE or STANDBY), and generate an anomaly event. The reboot count must be tracked in persistent (NVM) storage. ([OBC-REQ-030, FDIR-REQ-040](../requirements/OBC_REQ.md))
+→ **Design Driver DS-CLOUDSAT-003:** The Payload OBC software must use a hardware watchdog timer (WDT). On WDT expiry, the system must reboot, re-enter a known safe state (SAFE or STANDBY), and generate an anomaly event. The reboot count must be tracked in persistent (NVM) storage. ([OBC-REQ-030, FDIR-REQ-040](../requirements/OBC_REQ.md))
 
 **Mapped Requirements:** SYS-REQ-030, OBC-REQ-030, FDIR-REQ-030–045
 
@@ -190,7 +190,7 @@ SRTM ran continuous acquisitions for up to 45 minutes per orbit. Memory must not
 | Early in-orbit software bugs caused unplanned mode entries | SMAP | Without bus simulator, integration testing is limited — RISK-005 |
 | Ground station pass scheduling errors caused data gaps | NISAR (planning) | Take plan validation must be robust — RISK-006 |
 | On-board storage management failures caused data loss | Multiple | Storage quota management must be explicitly designed — RISK-007 |
-| Power transients during mode transitions caused hardware resets | CloudSat | Power sequencing spec needed from SATRAP — RISK-003 |
+| Power transients during mode transitions caused hardware resets | CloudSat | Power sequencing spec needed from Satrev — RISK-003 |
 
 ---
 

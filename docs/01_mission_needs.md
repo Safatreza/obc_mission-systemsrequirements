@@ -8,13 +8,13 @@
 
 ## 1. Mission Overview
 
-Project-S is a **hosted payload radar system** operating on a spacecraft bus provided by SATRAP. The payload is self-contained and consists of:
+Project-S is a **hosted payload radar system** operating on a spacecraft bus provided by Satrev. The payload is self-contained and consists of:
 
 - A **Radar Front-End** (antenna + RF electronics + ADC).
-- A **Radar/Payload On-Board Computer (R-OBC)** responsible for sequencing, data acquisition, data management, and payload autonomy.
+- A **Radar/Payload On-Board Computer (Payload OBC)** responsible for sequencing, data acquisition, data management, and payload autonomy.
 - A **TOTEM SDR** for communications and bulk data downlink.
 
-The payload operates as a **guest** on SATRAP's spacecraft bus. The bus provides power, attitude, and a file-based data handling service. The payload does not control the bus; it only receives resources from it and exchanges data via the agreed file interface.
+The payload operates as a **guest** on Satrev's spacecraft bus. The bus provides power, attitude, and a file-based data handling service. The payload does not control the bus; it only receives resources from it and exchanges data via the agreed file interface.
 
 ---
 
@@ -38,13 +38,13 @@ The payload operates as a **guest** on SATRAP's spacecraft bus. The bus provides
 
 | ID | Constraint | Source | Notes |
 |---|---|---|---|
-| CON-001 | Payload must use SATRAP-provided three-folder file interface (`uplink/`, `downlink/`, `storage/`) for all data exchange with the bus | SATRAP (ASM-001) | Bulk streaming mode is optional, TBD |
-| CON-002 | Payload power budget is allocated by SATRAP; maximum continuous draw is `TBD_max_power_w` watts | SATRAP (ASM-002) | Drives duty-cycle limits |
-| CON-003 | Physical interface between R-OBC and bus OBC is `TBD_bus_interface` (e.g., SpaceWire, Ethernet, RS-422) | SATRAP (ASM-003) | Abstracted behind HAL |
+| CON-001 | Payload must use Satrev-provided three-folder file interface (`uplink/`, `downlink/`, `storage/`) for all data exchange with the bus | Satrev (ASM-001) | Bulk streaming mode is optional, TBD |
+| CON-002 | Payload power budget is allocated by Satrev; maximum continuous draw is `TBD_max_power_w` watts | Satrev (ASM-002) | Drives duty-cycle limits |
+| CON-003 | Physical interface between Payload OBC and Host OBC is `TBD_bus_interface` (e.g., SpaceWire, Ethernet, RS-422) | Satrev (ASM-003) | Abstracted behind HAL |
 | CON-004 | Payload must not transmit RF without explicit arm command from ground (TX-inhibit at boot) | Safety requirement | See [FDIR_REQ.md](../requirements/FDIR_REQ.md) |
-| CON-005 | Attitude control is provided by the bus; payload cannot command bus attitude | SATRAP | Attitude metadata must be received from bus |
-| CON-006 | Maximum file size in `downlink/` folder is `TBD_max_file_size_mb` MB | SATRAP (ASM-004) | Drives chunking algorithm |
-| CON-007 | Available onboard non-volatile storage for payload data is `TBD_onboard_storage_gb` GB | SATRAP (ASM-005) | Drives store-and-forward budget |
+| CON-005 | Attitude control is provided by the bus; payload cannot command bus attitude | Satrev | Attitude metadata must be received from bus |
+| CON-006 | Maximum file size in `downlink/` folder is `TBD_max_file_size_mb` MB | Satrev (ASM-004) | Drives chunking algorithm |
+| CON-007 | Available onboard non-volatile storage for payload data is `TBD_onboard_storage_gb` GB | Satrev (ASM-005) | Drives store-and-forward budget |
 
 ### 3.2 Operational Constraints
 
@@ -60,7 +60,7 @@ The payload operates as a **guest** on SATRAP's spacecraft bus. The bus provides
 | ID | Constraint | Source |
 |---|---|---|
 | CON-020 | Software architecture must be platform-agnostic; no specific CPU or RTOS assumed until final OBC selection | Team decision (DL-001) |
-| CON-021 | SATRAP OBC simulator has not been provided after >10 days of requests; software integration against bus is blocked | SATRAP blocker |
+| CON-021 | Satrev OBC simulator has not been provided after >10 days of requests; software integration against bus is blocked | Satrev blocker |
 | CON-022 | All deliverables must be committed to the shared GitHub repository for team and investor visibility | Team requirement |
 
 ---
@@ -72,8 +72,8 @@ The payload operates as a **guest** on SATRAP's spacecraft bus. The bus provides
 | Science / Application Users | High-fidelity IQ data with accurate geometry metadata and timestamps | Essential |
 | Ground Operations Team | Clear event notifications; predictable downlink file structure; auditable logs | Essential |
 | Investors / Management | Visible, concrete deliverables; risk-tracked progress; professional documentation | Essential |
-| SATRAP | Well-defined payload interface so bus integration is low-risk | Essential |
-| Flight Software Team | Unambiguous, testable requirements; clear SATRAP blockers; mockable interfaces | Essential |
+| Satrev | Well-defined payload interface so bus integration is low-risk | Essential |
+| Flight Software Team | Unambiguous, testable requirements; clear Satrev blockers; mockable interfaces | Essential |
 
 ---
 
@@ -101,12 +101,12 @@ The payload operates as a **guest** on SATRAP's spacecraft bus. The bus provides
 | CCSDS 131.0-B (TM Sync & Channel Coding) | Telemetry downlink framing |
 | CCSDS 122.0-B (Lossless Data Compression) | On-board IQ compression (if supported by bus) |
 | CCSDS 123.0-B (Multispectral/Hyperspectral Compression) | Informative; assessed for IQ use |
-| CCSDS 355.0-B (Space Data Link Security) | Encryption layer (SATRAP support TBD) |
+| CCSDS 355.0-B (Space Data Link Security) | Encryption layer (Satrev support TBD) |
 | CCSDS 133.0-B (Space Packet Protocol) | TC/TM packetization |
 | IEEE 754 | Floating-point representation in data products |
 | ISO 8601 / CCSDS 301.0-B | Timestamp format |
 
-> **Note:** SATRAP compliance with these standards is unconfirmed. See [docs/07_security_compression.md](07_security_compression.md) and open question list in [interfaces/ICD_overview.md](../interfaces/ICD_overview.md).
+> **Note:** Satrev compliance with these standards is unconfirmed. See [docs/07_security_compression.md](07_security_compression.md) and open question list in [interfaces/ICD_overview.md](../interfaces/ICD_overview.md).
 
 ---
 

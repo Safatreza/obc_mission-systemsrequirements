@@ -10,13 +10,13 @@
 
 ## Decision
 
-The R-OBC flight software shall be architected as a layered system with a strict Hardware Abstraction Layer (HAL) separating all hardware-specific code from application logic. No specific CPU, RTOS, or physical bus interface shall be assumed in the application or service layers.
+The Payload OBC flight software shall be architected as a layered system with a strict Hardware Abstraction Layer (HAL) separating all hardware-specific code from application logic. No specific CPU, RTOS, or physical bus interface shall be assumed in the application or service layers.
 
 ---
 
 ## Context
 
-As of the decision date, the final OBC hardware has not been selected. SATRAP has not provided complete ICD information specifying the physical interface to the payload. The team must proceed with software development to produce visible deliverables while the hardware decision remains open.
+As of the decision date, the final OBC hardware has not been selected. Satrev has not provided complete ICD information specifying the physical interface to the payload. The team must proceed with software development to produce visible deliverables while the hardware decision remains open.
 
 Two approaches were considered:
 

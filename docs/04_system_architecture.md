@@ -11,10 +11,10 @@
 
 > **Platform-Agnostic by Design.** (Decision DL-001)
 >
-> The R-OBC software architecture makes no assumption about CPU architecture, RTOS, or the physical layer of the bus interface. All hardware-specific interactions are encapsulated behind a **Hardware Abstraction Layer (HAL)**. The architecture is a layered model: application logic never calls hardware directly.
+> The Payload OBC software architecture makes no assumption about CPU architecture, RTOS, or the physical layer of the bus interface. All hardware-specific interactions are encapsulated behind a **Hardware Abstraction Layer (HAL)**. The architecture is a layered model: application logic never calls hardware directly.
 
 This approach is motivated by:
-- The final OBC hardware selection depends on SATRAP confirmation (ASM-003).
+- The final OBC hardware selection depends on Satrev confirmation (ASM-003).
 - The team must make engineering progress without blocking on hardware decisions.
 - Platform-agnostic software is demonstrably more portable and maintainable.
 
@@ -34,8 +34,8 @@ graph TB
     end
 
     subgraph "Spacecraft"
-        subgraph "SATRAP Bus"
-            BUS_OBC[Bus OBC<br>SATRAP-provided]
+        subgraph "Satrev Bus"
+            BUS_OBC[Host OBC<br>Satrev-provided]
             BUS_POWER[Power System]
             BUS_AOCS[AOCS / GPS]
             BUS_COMM[TOTEM SDR<br>Uplink/Downlink RF]
@@ -43,7 +43,7 @@ graph TB
         end
 
         subgraph "Project-S Payload"
-            ROBC[R-OBC<br>Payload Computer]
+            ROBC[Payload OBC<br>Payload Computer]
             RADAR_FE[Radar Front-End<br>PA + LNA + ADC]
             ANTENNA[Radar Antenna]
         end
@@ -52,9 +52,9 @@ graph TB
     GS_OPS -->|TC / Take Plans| BUS_COMM
     BUS_COMM -->|TM / Data Products| GS_PROC
     BUS_COMM -->|writes to uplink/| BUS_FS
-    BUS_FS -->|R-OBC reads uplink/| ROBC
+    BUS_FS -->|Payload OBC reads uplink/| ROBC
     ROBC -->|writes to downlink/| BUS_FS
-    BUS_FS -->|SATRAP reads downlink/| BUS_COMM
+    BUS_FS -->|Satrev reads downlink/| BUS_COMM
 
     BUS_POWER -->|regulated power| ROBC
     BUS_POWER -->|regulated power| RADAR_FE
@@ -70,7 +70,7 @@ graph TB
 
 ---
 
-## 3. R-OBC Software Architecture (Layered Model)
+## 3. Payload OBC Software Architecture (Layered Model)
 
 ```mermaid
 graph TB
@@ -159,7 +159,7 @@ flowchart LR
     COMP -->|optional| ENC[Encryption\nModule]
     ENC --> CHUNK[Chunker\nmax_file_size enforcement]
     CHUNK --> MANIFEST[Manifest Writer\nchecksum + metadata]
-    MANIFEST --> DL[downlink/ folder\nSATRAP picks up]
+    MANIFEST --> DL[downlink/ folder\nSatrev picks up]
     DL -->|TOTEM SDR| GND[Ground Station]
 
     style COMP fill:#ffe0b2
@@ -197,10 +197,10 @@ flowchart TD
 | Decision | Choice | Rationale | Ref |
 |---|---|---|---|
 | Software architecture pattern | Layered with HAL | Platform-agnostic; portable | DL-001 |
-| Baseline data transfer mechanism | File-based (SATRAP folder model) | Only confirmed mechanism | DL-002 |
+| Baseline data transfer mechanism | File-based (Satrev folder model) | Only confirmed mechanism | DL-002 |
 | IQ storage strategy | Streaming write (no full-RAM buffer) | NISAR/SRTM lesson; large data volumes | DS-NISAR-004 |
-| Compression | Optional, pluggable module | SATRAP support unconfirmed | DL-003 |
-| Encryption | Optional, pluggable module | SATRAP support unconfirmed | DL-003 |
+| Compression | Optional, pluggable module | Satrev support unconfirmed | DL-003 |
+| Encryption | Optional, pluggable module | Satrev support unconfirmed | DL-003 |
 | TX-inhibit default | Inhibited at boot | Safety requirement; SMAP lesson | FDIR-REQ-001 |
 | Scheduler type | Absolute UTC-based (not relative) | SRTM lesson; systematic acquisition | DS-SRTM-001 |
 | Watchdog | Hardware WDT, mandatory | CloudSat lesson | DS-CLOUDSAT-003 |
@@ -212,14 +212,14 @@ flowchart TD
 | Interface | Direction | Mechanism | Status |
 |---|---|---|---|
 | Bus power feed | Bus → Payload | Physical connector (ASM-002) | TBD voltage/current |
-| Bus time / GPS sync | Bus → R-OBC | `TBD_time_sync_interface` | SATRAP TBD |
-| Bus safe mode signal | Bus → R-OBC | `TBD_safing_signal_type` (GPIO / message) | SATRAP TBD |
-| Bus AOCS data | Bus → R-OBC | `TBD_aocs_interface` | SATRAP TBD |
-| Uplink folder | Ground → R-OBC via Bus | File server (bus provides) | Confirmed by SATRAP (ASM-001) |
-| Downlink folder | R-OBC → Ground via Bus | File server (bus provides) | Confirmed by SATRAP (ASM-001) |
-| Storage folder | R-OBC ↔ Bus | File server (bus provides) | Confirmed by SATRAP (ASM-001) |
-| Optional streaming | R-OBC → Bus | `TBD_streaming_interface` | SATRAP TBD — not confirmed |
-| IQ from ADC | Radar FE → R-OBC | `TBD_adc_interface` (LVDS / SPI / parallel) | Internal design TBD |
+| Bus time / GPS sync | Bus → Payload OBC | `TBD_time_sync_interface` | Satrev TBD |
+| Bus safe mode signal | Bus → Payload OBC | `TBD_safing_signal_type` (GPIO / message) | Satrev TBD |
+| Bus AOCS data | Bus → Payload OBC | `TBD_aocs_interface` | Satrev TBD |
+| Uplink folder | Ground → Payload OBC via Bus | File server (bus provides) | Confirmed by Satrev (ASM-001) |
+| Downlink folder | Payload OBC → Ground via Bus | File server (bus provides) | Confirmed by Satrev (ASM-001) |
+| Storage folder | Payload OBC ↔ Bus | File server (bus provides) | Confirmed by Satrev (ASM-001) |
+| Optional streaming | Payload OBC → Bus | `TBD_streaming_interface` | Satrev TBD — not confirmed |
+| IQ from ADC | Radar FE → Payload OBC | `TBD_adc_interface` (LVDS / SPI / parallel) | Internal design TBD |
 
 ---
 
@@ -235,7 +235,7 @@ The following capabilities are required from the selected OBC, regardless of ven
 | Hardware watchdog timer | Independent of software; reboot on expiry | DS-CLOUDSAT-003 |
 | Hardware TX-inhibit signal | GPIO or equivalent; asserted at power-on | FDIR-REQ-001 |
 | Real-time clock / time sync | Synchronizable to GPS or bus time pulse; accuracy `TBD_time_accuracy_us` µs | DS-NISAR-003 |
-| Bus interface | Compatible with SATRAP-specified physical layer | CON-003 |
+| Bus interface | Compatible with Satrev-specified physical layer | CON-003 |
 | Radiation tolerance | TID and SEL per mission radiation environment analysis | Separate analysis TBD |
 
 ---

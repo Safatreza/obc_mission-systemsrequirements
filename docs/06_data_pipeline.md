@@ -120,7 +120,7 @@ encrypt(input_file, key_id, algorithm) → output_file, iv, tag
 
 ### 4.1 Atomic Write Protocol
 
-All files written to `downlink/` must use atomic write semantics to prevent SATRAP from reading a partial file:
+All files written to `downlink/` must use atomic write semantics to prevent Satrev from reading a partial file:
 
 ```
 1. Write file to tmp/ folder: tmp/{filename}.tmp
@@ -132,7 +132,7 @@ All files written to `downlink/` must use atomic write semantics to prevent SATR
 7. Write manifest entry.
 ```
 
-> **Why:** SATRAP may begin transmitting a file as soon as it appears in `downlink/`. A partial file would cause ground reconstruction failure. The `tmp → rename` pattern ensures atomicity at the file system level (ASM-019).
+> **Why:** Satrev may begin transmitting a file as soon as it appears in `downlink/`. A partial file would cause ground reconstruction failure. The `tmp → rename` pattern ensures atomicity at the file system level (ASM-019).
 
 ### 4.2 Chunking
 
@@ -226,7 +226,7 @@ See [examples/downlink_manifest_example.json](../examples/downlink_manifest_exam
 ### 5.1 Ground Reconstruction Steps
 
 ```
-1. Receive files from SATRAP / TOTEM SDR downlink
+1. Receive files from Satrev / TOTEM SDR downlink
 2. Parse manifest: identify expected files, chunk counts, checksums
 3. Verify each file: SHA-256 against manifest entry
 4. Reassemble chunks in sequence order → single IQ file per take
@@ -242,7 +242,7 @@ See [examples/downlink_manifest_example.json](../examples/downlink_manifest_exam
 If a file listed in the manifest is not received by the ground:
 1. Ground logs the gap.
 2. During next contact, ground uplinks `CMD_RETRANSMIT_FILE(filename)`.
-3. R-OBC locates the file in `storage/` or re-moves from `downlink/` and re-queues.
+3. Payload OBC locates the file in `storage/` or re-moves from `downlink/` and re-queues.
 4. (Feasibility of retransmission depends on `storage/` retention policy and storage quota.)
 
 ---

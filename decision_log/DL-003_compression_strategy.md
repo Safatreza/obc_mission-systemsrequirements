@@ -15,7 +15,7 @@ The Project-S compression strategy is:
 2. **Optional Lossy Hybrid:** Uniform bit truncation (LSBs zeroed) followed by Rice coding, available only when explicitly authorized by a science-team-approved Take Plan parameter (`lossy_bits_truncated > 0`).
 3. **No compression** when `compression.enabled = false` (baseline for calibration and test takes).
 
-Compression is applied inside the payload before files enter `downlink/`. SATRAP is assumed to not apply payload-level compression (ASM-020).
+Compression is applied inside the payload before files enter `downlink/`. Satrev is assumed to not apply payload-level compression (ASM-020).
 
 ---
 
