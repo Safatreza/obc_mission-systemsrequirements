@@ -1,0 +1,164 @@
+{
+  "_comment": "Project-S Take Plan Example — schema v1.0",
+  "_schema_doc": "See docs/06_data_pipeline.md §4 and requirements/DATA_REQ.md DATA-REQ-040",
+  "schema_version": "1.0",
+  "plan_id": "PLAN-20260308-001",
+  "plan_created_utc": "2026-03-08T10:00:00Z",
+  "plan_created_by": "ops-ground@project-s.example",
+  "spacecraft_target_id": "PS-01",
+  "plan_expires_utc": "2026-03-09T00:00:00Z",
+  "takes": [
+    {
+      "_comment": "Take 1: Nominal SAR pass, compressed, encrypted",
+      "take_id": "0042",
+      "take_type": "SCIENCE",
+      "utc_start": "2026-03-08T14:30:22Z",
+      "duration_s": 60,
+      "mode": "SAR_L1",
+      "radar": {
+        "center_freq_hz": 9600000000,
+        "prf_hz": 5000,
+        "pulse_width_us": 10.0,
+        "samples_per_pulse": 2048,
+        "sample_bits": 16,
+        "warmup_time_s": 5,
+        "guard_pulses": 10
+      },
+      "tx_arm": true,
+      "geometry": {
+        "target_lat_deg": 35.68,
+        "target_lon_deg": 51.39,
+        "target_name": "Tehran Region A",
+        "look_angle_deg": 30.0,
+        "squint_angle_deg": 0.0
+      },
+      "compression": {
+        "enabled": true,
+        "algorithm": "RICE",
+        "rice_k": "AUTO",
+        "lossy_bits_truncated": 0,
+        "abort_if_ratio_below": 1.02
+      },
+      "encryption": {
+        "enabled": true,
+        "algorithm": "AES-256-GCM",
+        "key_id": "KEY-003",
+        "iv_source": "RANDOM_HARDWARE"
+      },
+      "storage": {
+        "retain_raw": false,
+        "output_folder": "downlink"
+      },
+      "preconditions": {
+        "require_time_sync": true,
+        "require_aocs_valid": true,
+        "min_storage_free_pct": 10,
+        "min_power_margin_w": 5.0
+      }
+    },
+    {
+      "_comment": "Take 2: Calibration take, no encryption, no compression, loopback RF path",
+      "take_id": "0043",
+      "take_type": "CALIBRATION",
+      "utc_start": "2026-03-08T16:10:00Z",
+      "duration_s": 10,
+      "mode": "CAL_INT",
+      "radar": {
+        "center_freq_hz": 9600000000,
+        "prf_hz": 2000,
+        "pulse_width_us": 5.0,
+        "samples_per_pulse": 512,
+        "sample_bits": 16,
+        "warmup_time_s": 3,
+        "guard_pulses": 5
+      },
+      "tx_arm": false,
+      "geometry": {
+        "target_lat_deg": null,
+        "target_lon_deg": null,
+        "target_name": "Internal loopback",
+        "look_angle_deg": null,
+        "squint_angle_deg": null
+      },
+      "compression": {
+        "enabled": false,
+        "algorithm": "NONE",
+        "rice_k": null,
+        "lossy_bits_truncated": 0,
+        "abort_if_ratio_below": null
+      },
+      "encryption": {
+        "enabled": false,
+        "algorithm": "NONE",
+        "key_id": null,
+        "iv_source": null
+      },
+      "storage": {
+        "retain_raw": true,
+        "output_folder": "storage"
+      },
+      "preconditions": {
+        "require_time_sync": true,
+        "require_aocs_valid": false,
+        "min_storage_free_pct": 5,
+        "min_power_margin_w": 2.0
+      }
+    },
+    {
+      "_comment": "Take 3: Science take using lossy hybrid compression (explicit science team authorization)",
+      "take_id": "0044",
+      "take_type": "SCIENCE",
+      "utc_start": "2026-03-08T17:45:10Z",
+      "duration_s": 90,
+      "mode": "SAR_L1",
+      "radar": {
+        "center_freq_hz": 9600000000,
+        "prf_hz": 5000,
+        "pulse_width_us": 10.0,
+        "samples_per_pulse": 2048,
+        "sample_bits": 16,
+        "warmup_time_s": 5,
+        "guard_pulses": 10
+      },
+      "tx_arm": true,
+      "geometry": {
+        "target_lat_deg": 32.08,
+        "target_lon_deg": 34.78,
+        "target_name": "Tel Aviv Coastal Region",
+        "look_angle_deg": 35.0,
+        "squint_angle_deg": 0.0
+      },
+      "compression": {
+        "enabled": true,
+        "algorithm": "RICE",
+        "rice_k": "AUTO",
+        "lossy_bits_truncated": 2,
+        "_comment_lossy": "2 LSBs truncated — science team approval ref: SCI-AUTH-2026-003",
+        "abort_if_ratio_below": 1.05
+      },
+      "encryption": {
+        "enabled": true,
+        "algorithm": "AES-256-GCM",
+        "key_id": "KEY-003",
+        "iv_source": "RANDOM_HARDWARE"
+      },
+      "storage": {
+        "retain_raw": true,
+        "_comment_raw": "Raw retained in storage/ for quality audit",
+        "output_folder": "downlink"
+      },
+      "preconditions": {
+        "require_time_sync": true,
+        "require_aocs_valid": true,
+        "min_storage_free_pct": 15,
+        "min_power_margin_w": 5.0
+      }
+    }
+  ],
+  "plan_auth": {
+    "_comment": "The entire plan file is authenticated by HMAC-SHA256 of its contents",
+    "auth_algorithm": "HMAC-SHA256",
+    "auth_key_id": "TC_AUTH_KEY-001",
+    "auth_tag": "PLACEHOLDER_AUTH_TAG_replace_with_real_HMAC_before_uplink"
+  }
+}

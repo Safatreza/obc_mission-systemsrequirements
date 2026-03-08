@@ -1,0 +1,149 @@
+{
+  "_comment": "Project-S Downlink Manifest Example — schema v1.0",
+  "_schema_doc": "See docs/06_data_pipeline.md §4.4 and requirements/DATA_REQ.md DATA-REQ-050",
+  "manifest_version": "1.0",
+  "manifest_id": "PS_MAN_20260308T150000Z_001",
+  "spacecraft_id": "PS-01",
+  "spacecraft_utc": "2026-03-08T15:00:00.000Z",
+  "software_version": "1.2.3",
+  "manifest_generation_reason": "PASS_BOUNDARY",
+  "data_files": [
+    {
+      "_comment": "Chunk 1 of 3 for Take 0042 — compressed + encrypted",
+      "filename": "PS_TAKE_0042_20260308T143022Z_SAR_L1_0001.iq.raw.lz.enc",
+      "sidecar_filename": "PS_TAKE_0042_20260308T143022Z_SAR_L1_0001.iq.raw.lz.enc.json",
+      "take_id": "0042",
+      "chunk_seq": 1,
+      "chunk_total": 3,
+      "size_bytes": 104857600,
+      "checksum_algorithm": "SHA-256",
+      "checksum": "a3f4b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3",
+      "downlink_folder_write_utc": "2026-03-08T14:32:05.123Z",
+      "ground_confirmed_received": false,
+      "retransmit_count": 0,
+      "status": "IN_DOWNLINK_QUEUE"
+    },
+    {
+      "filename": "PS_TAKE_0042_20260308T143022Z_SAR_L1_0002.iq.raw.lz.enc",
+      "sidecar_filename": "PS_TAKE_0042_20260308T143022Z_SAR_L1_0002.iq.raw.lz.enc.json",
+      "take_id": "0042",
+      "chunk_seq": 2,
+      "chunk_total": 3,
+      "size_bytes": 104857600,
+      "checksum_algorithm": "SHA-256",
+      "checksum": "b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5",
+      "downlink_folder_write_utc": "2026-03-08T14:32:06.456Z",
+      "ground_confirmed_received": false,
+      "retransmit_count": 0,
+      "status": "IN_DOWNLINK_QUEUE"
+    },
+    {
+      "filename": "PS_TAKE_0042_20260308T143022Z_SAR_L1_0003.iq.raw.lz.enc",
+      "sidecar_filename": "PS_TAKE_0042_20260308T143022Z_SAR_L1_0003.iq.raw.lz.enc.json",
+      "take_id": "0042",
+      "chunk_seq": 3,
+      "chunk_total": 3,
+      "size_bytes": 83886080,
+      "_comment": "Last chunk is smaller (remainder)",
+      "checksum_algorithm": "SHA-256",
+      "checksum": "c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+      "downlink_folder_write_utc": "2026-03-08T14:32:07.789Z",
+      "ground_confirmed_received": false,
+      "retransmit_count": 0,
+      "status": "IN_DOWNLINK_QUEUE"
+    }
+  ],
+  "hk_files": [
+    {
+      "filename": "PS_HK_BATCH_20260308T143000Z_20260308T150000Z.json",
+      "size_bytes": 45678,
+      "checksum": "d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7",
+      "hk_packet_count": 42,
+      "status": "IN_DOWNLINK_QUEUE"
+    }
+  ],
+  "event_files": [
+    {
+      "filename": "PS_EV_LOG_20260308T143000Z_20260308T150000Z.json",
+      "size_bytes": 12345,
+      "checksum": "e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8",
+      "event_count": 8,
+      "events_summary": [
+        {"code": "0x0030", "name": "PLAN_LOADED", "utc": "2026-03-08T13:00:01Z"},
+        {"code": "0x0040", "name": "WARMUP_START", "utc": "2026-03-08T14:30:17Z"},
+        {"code": "0x0050", "name": "TAKE_START", "utc": "2026-03-08T14:30:22Z"},
+        {"code": "0x0060", "name": "TAKE_COMPLETE", "utc": "2026-03-08T14:31:22Z"},
+        {"code": "0x0201", "name": "TAKE_COMPLETED_OK", "utc": "2026-03-08T14:32:08Z"}
+      ],
+      "status": "IN_DOWNLINK_QUEUE"
+    }
+  ],
+  "take_log": [
+    {
+      "take_id": "0042",
+      "take_type": "SCIENCE",
+      "utc_start_scheduled": "2026-03-08T14:30:22Z",
+      "utc_start_actual": "2026-03-08T14:30:22.001Z",
+      "utc_stop_actual": "2026-03-08T14:31:22.004Z",
+      "duration_actual_s": 60.003,
+      "status": "COMPLETE",
+      "validity": "NOMINAL",
+      "chunk_count": 3,
+      "raw_bytes": 750000000,
+      "stored_bytes": 293601280,
+      "compression_ratio_achieved": 2.556,
+      "pa_fault_count": 0,
+      "buffer_overflow_count": 0,
+      "time_quality_at_start": "GPS_LOCKED"
+    },
+    {
+      "take_id": "0043",
+      "take_type": "CALIBRATION",
+      "utc_start_scheduled": "2026-03-08T16:10:00Z",
+      "utc_start_actual": null,
+      "utc_stop_actual": null,
+      "duration_actual_s": 0,
+      "status": "SCHEDULED",
+      "validity": null,
+      "chunk_count": 0,
+      "raw_bytes": 0,
+      "stored_bytes": 0,
+      "compression_ratio_achieved": null,
+      "pa_fault_count": 0,
+      "buffer_overflow_count": 0,
+      "time_quality_at_start": null
+    },
+    {
+      "take_id": "0044",
+      "take_type": "SCIENCE",
+      "utc_start_scheduled": "2026-03-08T17:45:10Z",
+      "utc_start_actual": null,
+      "utc_stop_actual": null,
+      "duration_actual_s": 0,
+      "status": "SCHEDULED",
+      "validity": null,
+      "chunk_count": 0,
+      "raw_bytes": 0,
+      "stored_bytes": 0,
+      "compression_ratio_achieved": null,
+      "pa_fault_count": 0,
+      "buffer_overflow_count": 0,
+      "time_quality_at_start": null
+    }
+  ],
+  "storage_state": {
+    "total_bytes": 107374182400,
+    "used_bytes": 304279552,
+    "free_bytes": 107069902848,
+    "used_pct": 0.28,
+    "files_in_downlink_queue": 5,
+    "files_in_storage": 0,
+    "oldest_unconfirmed_take_id": "0042",
+    "oldest_unconfirmed_take_utc": "2026-03-08T14:30:22Z"
+  },
+  "manifest_checksum": {
+    "algorithm": "SHA-256",
+    "_comment": "Checksum computed over manifest contents excluding this field",
+    "value": "f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9"
+  }
+}
